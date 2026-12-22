@@ -9,14 +9,14 @@
   --pink: #f8c8d4;
   --tint: #eef0fb;
   --link: #36439f;
-  --red: #c4203a;
+  --red: #c4203a; --good-bg: #dff3ea; --good-ink: #0f6248;
   --man-ink: #1b1d3a;
   --brilliant: #7b2fc9; --great: #2563d8; --best: #14795a; --excellent: #2f7f6b; --good: #5f6785; --book: #7d5b3f;
   --forced: #5f6785; --inaccuracy: #a06a00; --mistake: #c2550c; --miss: #b0307c; --blunder: #c4203a;
   --side: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
 }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #14152b; --ink: #eceefb; --soft: #a9aed0; --rule: #2e3158; --field: #2a3585; --tint: #21234a; --link: #b3bdf7; --red: #ff8b9b; }
+  :root { --bg: #14152b; --ink: #eceefb; --soft: #a9aed0; --rule: #2e3158; --field: #2a3585; --tint: #21234a; --link: #b3bdf7; --red: #ff8b9b; --good-bg: #173a3a; --good-ink: #7fdcb8; }
 }
 * { box-sizing: border-box; min-width: 0; }
 html { height: 100%; -webkit-text-size-adjust: 100%; }
@@ -162,7 +162,10 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; } tbody tr { height: 
 .panel h2 { display: flex; align-items: center; gap: 8px; font-size: 19px; min-height: 28px; }
 .panel h2 span { flex: 1; } .panel em { font-style: normal; color: var(--soft); font-size: 16px; } .panel h2 small { font-weight: 400; color: var(--soft); }
 .panel p { font-size: 15px; margin-top: 3px; }
-.best { font-size: 15px; } button.best { width: 100%; padding: 0; text-align: left; color: var(--link); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 40px; }
+.best { font-size: 15px; } button.best { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 8px; padding: 7px 14px; text-align: left; background: var(--good-bg); border-radius: 12px; }
+button.best span { flex: 1; } button.best b { font-size: 18px; } button.best em { margin-left: 4px; }
+button.best small { display: block; color: var(--soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.best u { flex: none; font-weight: 700; text-decoration: none; color: var(--good-ink); } .better b { color: var(--good-ink); }
 .graph.small { height: 46px; margin: 0 16px; border-radius: 6px; } .small svg { border-radius: 6px; }
 .strip { display: flex; align-items: center; overflow-x: auto; padding: 0 12px; position: relative; scrollbar-width: none; flex: none; } .strip::-webkit-scrollbar { display: none; }
 .strip span { flex: none; color: var(--soft); font-size: 13px; padding-left: 6px; } .strip button { flex: none; padding: 0 7px; font-size: 15px; font-weight: 600; min-height: 40px; }
@@ -171,11 +174,13 @@ td { font-weight: 700; font-variant-numeric: tabular-nums; } tbody tr { height: 
 .controls { position: sticky; bottom: 0; display: flex; gap: 6px; padding: 6px 12px calc(max(env(safe-area-inset-bottom) - 8px, 8px)); background: var(--bg); }
 .controls button { flex: 1; min-height: 50px; padding: 0 4px; background: var(--tint); font-weight: 600; } .controls .second { flex: 2.4; font-size: 15px; } .controls .main { flex: 2; background: var(--field); }
 /* Short screens, such as Safari with its toolbars showing: give the notes room by shrinking the board. */
-.game #board, .game .evalbar { width: min(100%, max(270px, 100dvh - 396px)); margin-inline: auto; }
+.game #board, .game .evalbar { width: min(100%, max(270px, 100dvh - 420px)); margin-inline: auto; }
 @media (max-height: 780px) {
   .graph.small, .strip { display: none; }
-  .game #board, .game .evalbar { width: min(100%, max(250px, 100dvh - 312px)); }
-  .panel { min-height: 118px; }
+  .game #board, .game .evalbar { width: min(100%, max(226px, 100dvh - 342px)); }
+  .panel { min-height: 144px; }
+  button.best small { display: none; }
+  button.best { margin-top: 5px; padding-block: 0; }
 }
 
 dialog { width: min(100%, 520px); max-width: none; max-height: 92dvh; margin: auto auto 0; border: 0; border-radius: 20px 20px 0 0; padding: 22px 20px calc(env(safe-area-inset-bottom) + 14px); background: var(--bg); color: var(--ink); }
