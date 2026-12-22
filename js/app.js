@@ -2,7 +2,7 @@ import { Chess } from '../vendor/chess.js';
 import { EnginePool } from './engine.js';
 import { fetchMonths, fetchMonth } from './chesscom.js';
 import { allGames, allReviews, putGames, putReview, settings } from './store.js';
-import { annotate, ERRORS, finishedEval, formatEval, parseGame, sanLine, toEval, TURNING, tryMove, VERDICTS, winChance } from './review.js';
+import { annotate, finishedEval, formatEval, parseGame, sanLine, toEval, TURNING, tryMove, VERDICTS, winChance } from './review.js';
 import { Board } from './board.js';
 import { miniBoard } from './pieces.js';
 
@@ -373,7 +373,7 @@ function drawSummary() {
     <div class="graph" id="graph"></div>
     <div class="actions"><button class="main" data-tab="moves">Go through the moves</button>
     ${errors.length ? `<button class="second" data-act="retry-all">Retry your ${errors.length === 1 ? 'mistake' : `${errors.length} mistakes`}</button>` : ''}</div>
-    ${turning.length ? `<section><h2>Where it turned</h2><ul class="turning">${turning.map((m) => `<li><button data-ply="${m.ply + 1}"><i class="badge v-${m.verdict}">${VERDICTS[m.verdict].glyph}</i><span><b>${moveName(m)} ${VERDICTS[m.verdict].phrase}</b><small>${esc(m.note)}</small></span></button></li>`).join('')}</ul></section>` : ''}
+    ${turning.length ? `<section><h2>Where it turned</h2><ul class="turning">${turning.map((m) => `<li><button data-ply="${m.ply + 1}"><i class="badge v-${m.verdict}">${VERDICTS[m.verdict].glyph}</i><span><b>${moveName(m)} ${VERDICTS[m.verdict].phrase}</b><small>${esc(m.note)}</small>${showsBest(m) ? `<small class="better">Best move: <b>${esc(m.bestSan)}</b></small>` : ''}</span></button></li>`).join('')}</ul></section>` : ''}
     <section><h2>Move by move</h2><table><thead><tr><th scope="col">Verdict</th>${sides.map((c) => `<th scope="col">${esc(player(c).name)}</th>`).join('')}</tr></thead><tbody>
     ${rows.map(([v, d]) => `<tr><th scope="row"><i class="badge v-${v}">${d.glyph}</i>${d.label}</th>${sides.map((c) => `<td>${data[c].counts[v]}</td>`).join('')}</tr>`).join('')}</tbody></table></section>
     <section><h2>Accuracy by phase</h2><table><tbody>${phases.map((p) => `<tr><th scope="row" class="cap">${p}</th>${sides.map((c) => `<td>${pct(data[c].phases[p])}</td>`).join('')}</tr>`).join('')}</tbody></table></section>
@@ -447,7 +447,7 @@ function update() {
   } else if (m && !retry) {
     view.last = [m.from, m.to];
     if (m.verdict !== 'forced') view.badge = { verdict: m.verdict, glyph: VERDICTS[m.verdict].glyph };
-    if (ERRORS.has(m.verdict) || m.verdict === 'good') view.arrow = m.best;
+    if (showsBest(m)) view.arrow = m.best;
   } else if (m) view.last = [m.from, m.to];
   if (retry?.status === 'shown') view.arrow = retry.move.best;
   game.board.set(view);
@@ -494,9 +494,8 @@ function panelHtml(m, evaluation) {
   }
   if (!m) return '<h2>Starting position</h2><p>Step through with the arrows, or move any piece to test an idea.</p>';
   const v = VERDICTS[m.verdict];
-  const showBest = !m.isBest && m.evalBefore.pv && !['book', 'forced'].includes(m.verdict);
   return `<h2><i class="badge v-${m.verdict}">${v.glyph}</i><span>${esc(m.san)} ${v.phrase}</span> <em>${formatEval(evaluation)}</em></h2><p>${esc(m.note)}</p>
-    ${showBest ? `<button class="best" data-act="best"><b>Best</b> ${esc(sanLine(m.before, m.evalBefore.pv))}</button>` : ''}`;
+    ${showsBest(m) ? `<button class="best" data-act="best"><span>Best move <b>${esc(m.bestSan)}</b> <em>${formatEval(m.evalBefore)}</em><small>${esc(sanLine(m.before, m.evalBefore.pv))}</small></span><u>Play it</u></button>` : ''}`;
 }
 
 function controlsHtml() {
@@ -514,6 +513,9 @@ function controlsHtml() {
     ${step('last', 'End of game', end, 'last')}
     ${m && isRetry(m) ? '<button class="second" data-act="retry">Retry</button>' : `<button class="second" data-act="key" ${nextTurn() ? '' : 'disabled'}>Next key move</button>`}`;
 }
+
+// Every move that wasn't the engine's choice gets the better move, on the board and in the notes.
+const showsBest = (m) => !m.isBest && m.verdict !== 'forced' && m.evalAfter.over !== m.color && Boolean(m.best);
 
 const nextTurn = () => game.data.moves.find((m) => m.ply >= game.ply && TURNING.has(m.verdict));
 
@@ -746,5 +748,12 @@ addEventListener('hashchange', route);
   navigator.storage?.persist?.().catch(() => {});
   route();
   refresh();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) {
+    // When a new version has been downloaded, switch to it straight away unless something is in progress.
+    const updating = Boolean(navigator.serviceWorker.controller);
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (updating && !game && !state.jobs.size && !sheet.open) location.reload();
+    });
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  }
 })();
