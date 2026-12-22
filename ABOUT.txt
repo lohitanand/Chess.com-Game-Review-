@@ -1,0 +1,12 @@
+Postmortem: free chess game review that runs in your browser.
+Free software under the GNU General Public License, version 3 or later. Full text: vendor/STOCKFISH-LICENSE.txt
+
+What it is built on
+- Stockfish.js 19 Lite, by Nathan Rugg and the Stockfish developers. GPL-3.0. Source: https://github.com/nmrugg/stockfish.js/releases/tag/v19.0.2
+- chess.js 1.4.0, by Jeff Hlywa. BSD-2-Clause. Licence: vendor/CHESSJS-LICENSE.txt
+- Opening names from lichess-org/chess-openings. CC0 public domain.
+- Familjen Grotesk typeface. SIL Open Font License. Licence: fonts/LICENSE.txt
+- Accuracy uses the formulas Lichess has published.
+
+The name, design and chess pieces are original to this project.
+Postmortem is not made by, connected with or endorsed by chess.com. It reads public game records only.
